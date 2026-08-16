@@ -73,3 +73,33 @@ class TestEvalEndpoint:
         assert response.status_code == 200
         body = response.json()
         assert body["hybrid_recall"] > body["baseline_recall"]
+
+
+class TestCommunityGraphEndpoint:
+    def test_returns_nodes_and_edges_for_a_known_community(self):
+        community_id = client.get("/communities").json()["communities"][0]["community_id"]
+        response = client.get(f"/communities/{community_id}/graph")
+        assert response.status_code == 200
+        body = response.json()
+        assert body["community_id"] == community_id
+        assert body["nodes"]
+        account_ids = {n["account_id"] for n in body["nodes"]}
+        for edge in body["edges"]:
+            assert edge["source"] in account_ids
+            assert edge["target"] in account_ids
+
+    def test_unknown_community_is_404(self):
+        response = client.get("/communities/999999/graph")
+        assert response.status_code == 404
+
+
+class TestConsole:
+    def test_serves_the_analyst_console_html(self):
+        response = client.get("/")
+        assert response.status_code == 200
+        assert "text/html" in response.headers["content-type"]
+        assert "Console analista" in response.text
+
+    def test_serves_static_assets(self):
+        response = client.get("/static/app.js")
+        assert response.status_code == 200

@@ -77,7 +77,7 @@ transazioni, seed=42):
 | Recall motore ibrido (regole + modello) | **91,9%** |
 | Precisione motore ibrido | **100,0%** |
 | Copertura test | **97%** |
-| Test totali | 61, tutti verdi |
+| Test totali | 65, tutti verdi |
 
 Il divario baseline→ibrido (2,7% → 91,9% di recall) non è un caso scelto per
 sembrare impressionante: è il numero reale su questo dataset, con queste
@@ -87,6 +87,19 @@ produce 99,3% di falsi positivi su questa rete, risolto aggiungendo un
 secondo filtro indipendente (coerenza degli importi), non aumentando la
 complessità dell'algoritmo di base. Vedi `docs/adr/0002` e `docs/adr/0003`
 per il processo con cui questi due numeri sono stati trovati.
+
+## Console analista (interfaccia)
+
+`make serve` espone anche una console analista a `http://localhost:8004/`
+(HTML/JS statico, nessuna build): tabella alert ordinabile per punteggio di
+rischio con soglia regolabile, esplorazione delle community sospette con
+**grafo interattivo su canvas** (nodi colorati per tipologia, dimensione
+proporzionale al rischio — il tipo di visualizzazione che strumenti come
+Chainalysis/Elliptic offrono e che raramente compare in un progetto
+pubblico), e visualizzatore del case file SAR-style. Una modale al primo
+accesso spiega cosa fa la console e perché esiste, persistita in
+`localStorage`. Tema chiaro/scuro con palette dedicata (ambra/rosso, non il
+blu indaco generico).
 
 ## Come si esegue
 
@@ -129,6 +142,7 @@ Oppure via Docker: `docker compose up --build`.
 - [`ADR-0002`](docs/adr/0002-cycle-detection-needs-an-amount-similarity-filter.md) — il rilevamento cicli grezzo non basta: serve un filtro per similarità degli importi
 - [`ADR-0003`](docs/adr/0003-hybrid-scoring-not-rules-alone.md) — motore ibrido regole+modello, non regole da sole
 - [`ADR-0004`](docs/adr/0004-sar-export-is-a-template-not-a-legal-filing.md) — l'export "SAR" è un template per l'analista, non una segnalazione legale
+- [`ADR-0005`](docs/adr/0005-no-redis-no-blockchain.md) — perché Redis e blockchain non servono qui, e quando Redis servirebbe davvero
 
 ## Nel contesto del portfolio
 

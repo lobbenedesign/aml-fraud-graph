@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Console analista — AML Fraud Graph</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div id="onboarding-backdrop" class="onboarding-backdrop" role="dialog" aria-modal="true" hidden>
+    <div class="onboarding-modal">
+      <span class="onboarding-kicker">Progetto di approfondimento personale</span>
+      <h2>A cosa serve questa console</h2>
+      <p>
+        Questa è la console dell'analista antifrode: prende una rete di transazioni,
+        la interpreta come un grafo e cerca tre cose che le regole da sole non vedono
+        bene — reti di conti che si comportano come un gruppo coordinato (community
+        detection), conti che fanno da snodo del flusso di denaro (centralità), e
+        cicli di denaro che tornano al punto di partenza (layering).
+      </p>
+      <h3>Come si usa</h3>
+      <ul>
+        <li><strong>Alert</strong> — conti ordinati per punteggio di rischio combinato (regole + modello). Clicca un conto per vedere il case file completo.</li>
+        <li><strong>Reti sospette</strong> — le community trovate nel grafo. Clicca una rete per disegnarne il grafo: nodi = conti, colore = tipologia, linee = flussi di denaro reali tra loro.</li>
+        <li><strong>Case file</strong> — il documento pronto per l'analista umano, stile SAR (Suspicious Activity Report), generato automaticamente ma da revisionare sempre a mano.</li>
+      </ul>
+      <h3>Perché l'ho costruita</h3>
+      <p>
+        Leggendo articoli online sul mercato bancario mi sono chiesto come potrebbero
+        essere organizzati davvero software e servizi per rispondere a esigenze
+        bancarie concrete — in questo caso, come dare a un analista antifrode uno
+        strumento che gli mostri la rete di conti sospetti invece di una lista piatta
+        di transazioni. Questo repository è il tentativo di costruirlo per intero,
+        motore di analisi e interfaccia, non solo descriverlo.
+      </p>
+      <button id="onboarding-dismiss" class="onboarding-dismiss" autofocus>Ho capito, apri la console</button>
+    </div>
+  </div>
+
+  <div class="console">
+    <header>
+      <div class="header-row">
+        <div>
+          <h1>Console analista — rete transazionale</h1>
+          <p class="subtitle">Community detection, centralità e cicli su un grafo di transazioni, con motore ibrido regole + modello.</p>
+        </div>
+        <button id="theme-toggle" class="theme-toggle" aria-label="Cambia tema" title="Cambia tema">☀︎</button>
+      </div>
+      <div id="stat-strip" class="stat-strip"></div>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Alert (per punteggio di rischio)</h2>
+          <label class="threshold-control">
+            soglia min.
+            <input id="min-score" type="range" min="0" max="1" step="0.05" value="0.5" />
+            <span id="min-score-value">0.50</span>
+          </label>
+        </div>
+        <table id="alerts-table" class="data-table">
+          <thead>
+            <tr><th data-sort="account_id">Conto</th><th data-sort="combined_score">Rischio</th><th>Regole innescate</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Reti sospette (community)</h2>
+          <span id="communities-count" class="muted"></span>
+        </div>
+        <ul id="communities-list" class="communities-list"></ul>
+        <canvas id="graph-canvas" width="480" height="320"></canvas>
+        <div id="graph-legend" class="graph-legend"></div>
+      </section>
+
+      <section class="panel panel-wide">
+        <div class="panel-header">
+          <h2>Case file <span id="case-file-account" class="muted"></span></h2>
+          <span id="eval-summary" class="muted"></span>
+        </div>
+        <pre id="case-file" class="case-file">Seleziona un conto dagli alert per vedere il case file.</pre>
+      </section>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

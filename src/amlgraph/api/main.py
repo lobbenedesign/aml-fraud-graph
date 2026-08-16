@@ -1,10 +1,12 @@
 """FastAPI service exposing the AML detection pipeline over HTTP.
 
+`GET /` — analyst console (static HTML/JS, no build step).
 `GET /healthz` — liveness plus network size.
 `GET /alerts` — accounts whose combined risk score clears a threshold.
 `GET /accounts/{account_id}/risk` — the risk score breakdown for one account.
 `GET /accounts/{account_id}/case-file` — the full SAR-style case file.
 `GET /communities` — detected network communities (mule-network candidates).
+`GET /communities/{id}/graph` — nodes/edges of one community, for the console's graph view.
 `GET /eval` — hybrid vs rules-only baseline precision/recall on this network.
 """
 
@@ -12,9 +14,11 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from amlgraph.casefile.generator import generate_case_file, render_sar_export
@@ -35,6 +39,14 @@ from amlgraph.scoring.model import AnomalyModel
 logger = logging.getLogger("amlgraph")
 
 app = FastAPI(title="AML Fraud Graph", version="0.1.0")
+
+_STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+app.mount("/static", StaticFiles(directory=_STATIC_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def console() -> FileResponse:
+    return FileResponse(_STATIC_DIR / "index.html")
 
 
 @app.exception_handler(Exception)
@@ -143,6 +155,36 @@ def communities() -> dict:
             if len(c.account_ids) > 1
         ],
     }
+
+
+@app.get("/communities/{community_id}/graph")
+def community_graph(community_id: int) -> dict:
+    community = next((c for c in _communities if c.community_id == community_id), None)
+    if community is None:
+        raise HTTPException(status_code=404, detail=f"unknown community: {community_id}")
+
+    member_set = set(community.account_ids)
+    nodes = [
+        {
+            "account_id": account_id,
+            "typology": _accounts_by_id[account_id].typology.value,
+            "combined_score": round(_risk_scores[account_id].combined_score, 4)
+            if account_id in _risk_scores
+            else 0.0,
+        }
+        for account_id in community.account_ids
+    ]
+    edges = [
+        {
+            "source": source,
+            "target": target,
+            "count": data["count"],
+            "total_amount": data["total_amount"],
+        }
+        for source, target, data in _graph.edges(data=True)
+        if source in member_set and target in member_set
+    ]
+    return {"community_id": community_id, "nodes": nodes, "edges": edges}
 
 
 @app.get("/eval")
