@@ -10,6 +10,27 @@ in stile SAR.
 [![Python](https://img.shields.io/badge/python-3.11-blue)]()
 [![Coverage](https://img.shields.io/badge/coverage-97%25-green)]()
 
+## In breve
+
+Leggendo articoli online sul mercato bancario mi sono chiesto come potrebbe essere
+organizzato davvero uno strumento antifrode che mostra a un analista una **rete** di conti
+sospetti invece di una lista piatta di transazioni — le regole da sole vedono singole
+transazioni sospette, ma una rete coordinata di conti (smurfing, mule network, layering)
+si vede solo guardando il grafo. Questo repository è la mia risposta: community detection
+reale su un grafo di transazioni, con un grafo interattivo che l'analista può esplorare
+cliccando su ogni rete sospetta.
+
+**A cosa può servire**: è un esempio concreto di come l'analisi a grafo cattura pattern
+che le regole isolate non vedono — nel test misurato, il motore ibrido regole+modello ha
+recall del 91,9% contro il 2,7% delle sole regole. Utile per chi vuole vedere community
+detection, centralità e rilevamento cicli applicati e testati su un caso concreto.
+
+![Onboarding della console](docs/screenshots/onboarding.png)
+
+![Console analista con rete di smurfing selezionata e grafo interattivo](docs/screenshots/console-in-use.png)
+
+---
+
 ## Problema
 
 Alcuni pattern di riciclaggio (smurfing, layering, reti di mule,
@@ -146,7 +167,7 @@ Oppure via Docker: `docker compose up --build`.
 
 ## Nel contesto del portfolio
 
-Sesto repository di [`banca-sandbox`](../BANKING-PORTFOLIO/ROADMAP.md).
+Sesto repository di [`banca-sandbox`](https://github.com/lobbenedesign/banca-sandbox).
 Diversamente da `dora-resilience-platform` (dove un vincolo di ambiente reale
 ha limitato cosa poteva essere eseguito), qui il vincolo di ambiente
 (nessun Neo4j) non ha impedito una demo interamente eseguibile — `networkx`
