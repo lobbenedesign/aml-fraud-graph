@@ -108,8 +108,14 @@ def main() -> None:
 
     eval_result = evaluate_scoring(list(features_by_account.values()), labels)
     print(f"  set di test: {eval_result.n_test} conti ({eval_result.n_positive} realmente coinvolti in AML)")
-    print(f"  baseline (sole regole)  precision={eval_result.baseline_precision:.1%}  recall={eval_result.baseline_recall:.1%}")
-    print(f"  ibrido (regole+modello) precision={eval_result.hybrid_precision:.1%}  recall={eval_result.hybrid_recall:.1%}")
+    print(
+        f"  baseline (sole regole)  precision={eval_result.baseline_precision:.1%}  "
+        f"recall={eval_result.baseline_recall:.1%}"
+    )
+    print(
+        f"  ibrido (regole+modello) precision={eval_result.hybrid_precision:.1%}  "
+        f"recall={eval_result.hybrid_recall:.1%}"
+    )
 
     model = AnomalyModel().fit(list(features_by_account.values()), labels)
 
